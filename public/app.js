@@ -87,6 +87,7 @@ function renderBars() {
     <div class="lp"><h3>${esc(lp.label)} <span class="muted">(${esc(lp.key)})</span></h3>
     ${lp.cohorts.map((c) => {
       const n = c.sample || 1;
+      if (c.sample < 20) return `<div class="barrow"><span>${c.label}</span><div class="muted" style="font-size:12px">too few launches sampled (n=${c.sample})</div><span></span></div>`;
       return `<div class="barrow"><span>${c.label}</span><div class="bar">${STATES.map((s) => `<span class="${s}" style="width:${(100 * c.counts[s]) / n}%" title="${s}: ${c.counts[s]} of ${c.sample}"></span>`).join('')}</div><span>n=${c.sample}</span></div>`;
     }).join('')}</div>`).join('');
 }
