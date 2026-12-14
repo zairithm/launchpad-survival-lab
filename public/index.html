@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Launchpad Survival Lab: how many Solana launches are still alive?</title>
+<meta name="description" content="Survival curves for Solana launchpad tokens (Pump.fun, Raydium LaunchLab, Meteora DBC and more): how many still have real liquidity after 1, 3, 7, 14 and 30 days. Data by CoinGecko.">
+<meta property="og:title" content="Launchpad Survival Lab">
+<meta property="og:description" content="How many Solana launchpad tokens are still alive after 30 days? Live survival curves, data by CoinGecko.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪦</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=IBM+Plex+Mono:wght@400;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">🪦 Launchpad Survival Lab</div>
+  <nav><a href="#curves">Curves</a><a href="#matrix">Matrix</a><a href="#tracking">Tracked</a><a href="#check">Check a token</a><a href="#bag">Your bag</a><a href="#method">Method</a></nav>
+</header>
+
+<main>
+<section class="hero">
+  <p class="kicker">Solana · launchpad tokens · live snapshot</p>
+  <h1 id="headline">Loading the graveyard…</h1>
+  <p class="sub" id="subhead"></p>
+  <div class="stats" id="stats"></div>
+  <p class="attr">Data by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko</a> onchain API + Solana mainnet RPC · <span id="generated"></span></p>
+</section>
+
+<section id="curves" class="card">
+  <div class="card-h">
+    <h2>Survival curves</h2>
+    <p>Share of tokens launched <em>N</em> hours/days ago that are <b>still tradeable</b> right now: at least $1k of liquidity, real trades in the last 24h and a trade in the last 72h. Switch to "Not dead" (liquidity left, even if nobody trades) or "Alive" (≥ $10k liquidity and ≥ $1k volume).</p>
+  </div>
+  <div class="toggle" id="metricToggle">
+    <button data-m="tradeable" class="on">Still tradeable</button>
+    <button data-m="notDead">Not dead</button>
+    <button data-m="survival">Alive ($10k+)</button>
+  </div>
+  <div id="chart" class="chart"></div>
+  <div id="legend" class="legend"></div>
+  <p class="attr">Source: CoinGecko megafilter (pools by creation time, per launchpad DEX) + multi-token data.</p>
+</section>
+
+<section id="matrix" class="card">
+  <div class="card-h">
+    <h2>Where do they go?</h2>
+    <p>What happened to each cohort: <span class="chip alive">alive</span> <span class="chip struggling">struggling</span> <span class="chip zombie">zombie</span> <span class="chip dead">dead</span>. Hover a bar for counts.</p>
+  </div>
+  <div id="bars"></div>
+</section>
+
+<section class="card" id="survivors-card">
+  <div class="card-h">
+    <h2 id="survivorsTitle">The survivors</h2>
+    <p>Tokens from the oldest cohort that can still be traded (alive or struggling), with mint and freeze authority read straight from the Solana mint account.</p>
+  </div>
+  <div class="tablewrap"><table id="survivors"></table></div>
+  <p class="attr">Prices and liquidity: CoinGecko. Authorities: Solana RPC <code>getMultipleAccounts</code>.</p>
+</section>
+
+<section id="tracking" class="card">
+  <div class="card-h">
+    <h2>Tracked cohorts: the long run</h2>
+    <p>Every run saves a sample of tokens launched the day before and re-checks the same tokens on every later run. This is how 7, 14 and 30-day survival is measured: same tokens, no survivorship bias. It fills in day by day.</p>
+  </div>
+  <div class="tablewrap"><table id="tracked"></table></div>
+</section>
+
+<section id="check" class="card">
+  <div class="card-h">
+    <h2>Check a token</h2>
+    <p>Paste any Solana mint. You get the same verdict, live: alive, struggling, zombie or dead.</p>
+  </div>
+  <form id="checkForm" class="row">
+    <input id="mintInput" placeholder="Token mint address, e.g. DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263" autocomplete="off" spellcheck="false">
+    <button type="submit">Check</button>
+  </form>
+  <div id="checkOut"></div>
+</section>
+
+<section id="bag" class="card">
+  <div class="card-h">
+    <h2>Your bag's survival rate</h2>
+    <p>Connect a Solana wallet (read-only, nothing to sign) or paste an address to see which of your tokens are alive, struggling, zombies or dead.</p>
+  </div>
+  <div class="row">
+    <button id="connectBtn" class="alt">Connect wallet</button>
+    <form id="walletForm" class="row grow">
+      <input id="walletInput" placeholder="…or paste a wallet address" autocomplete="off" spellcheck="false">
+      <button type="submit">Scan</button>
+    </form>
+  </div>
+  <div id="bagOut"></div>
+</section>
+
+<section id="method" class="card method">
+  <h2>Method</h2>
+  <ol>
+    <li><b>Cohorts.</b> For each launchpad DEX on Solana (Pump.fun, letsbonk.fun, Raydium LaunchLab, Meteora DBC, Bags.fm, Boop.fun, Heaven, Moonshot, Moonit), we sample pools created 1h, 6h, 1d, 3d and 5d ago with CoinGecko's onchain megafilter (<code>dexes</code>, <code>sort=pool_created_at_desc</code>, <code>pool_created_hour_min/max</code>), spread over four 1-hour windows per age so one time of day doesn't dominate.</li>
+    <li><b>Today's state.</b> Every base token is looked up with the multi-token endpoint: liquidity summed across <em>all</em> its pools (so a token that graduated to PumpSwap or Raydium is followed there), 24h volume, last trade and launchpad graduation.</li>
+    <li><b>States.</b> <span class="chip alive">alive</span> ≥ $10k liquidity and ≥ $1k 24h volume · <span class="chip struggling">struggling</span> tradeable but thin · <span class="chip zombie">zombie</span> liquidity left but under $100/24h or no trade for 72h · <span class="chip dead">dead</span> under $1k liquidity or no pool left.</li>
+    <li><b>Why the curve stops at 5 days.</b> We measured how many pools the megafilter returns per creation hour. After about 6 days the count collapses (for example, Raydium LaunchLab: 300+ pools in a 3-day-old window, 46 at 7 days, 5 at 30 days) because inactive pools stop being listed. Older cohorts pulled that way would only contain survivors, so we don't show them. Long-run survival comes from the tracked cohorts instead.</li>
+    <li><b>Onchain check.</b> Survivors' mint accounts are read directly from Solana (<code>getMultipleAccounts</code>) to show whether the mint or freeze authority is still live.</li>
+    <li><b>Caveats.</b> It is a sample of the newest pools in each window (up to 40 per window), not a census. Snapshot time is shown at the top; a GitHub Action refreshes it every 6 hours.</li>
+  </ol>
+</section>
+</main>
+
+<footer>
+  Built for the Long Tail hackathon (CoinGecko API × Superteam). Market and onchain data by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko</a>. Not financial advice.
+  · <a href="https://github.com/zairithm/launchpad-survival-lab" target="_blank" rel="noopener">Source</a>
+</footer>
+<script src="app.js" type="module"></script>
+</body>
+</html>

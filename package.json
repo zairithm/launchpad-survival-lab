@@ -1,0 +1,13 @@
+{
+  "name": "launchpad-survival-lab",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "How many Solana launchpad tokens are still alive after 1, 3, 7, 14 and 30 days? Built on CoinGecko onchain data + Solana RPC.",
+  "scripts": {
+    "snapshot": "node --env-file=.env scripts/snapshot.mjs",
+    "dev": "npx vercel dev"
+  },
+  "engines": { "node": ">=20" },
+  "license": "MIT"
+}
