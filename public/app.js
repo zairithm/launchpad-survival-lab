@@ -79,7 +79,7 @@ function renderChart() {
     for (const c of pts) svg += `<circle cx="${x(c.hours)}" cy="${y(val(c, metric))}" r="4" fill="${col}"><title>${esc(lp.label)} · ${c.label}: ${val(c, metric)}% (n=${c.sample})</title></circle>`;
   });
   $('#chart').innerHTML = svg + '</svg>';
-  $('#legend').innerHTML = snap.launchpads.map((lp, i) => `<span><i style="background:${COLORS[i % COLORS.length]}"></i>${esc(lp.label)}</span>`).join('');
+  $('#legend').innerHTML = snap.launchpads.map((lp, i) => lp.cohorts.every((c) => c.sample < 20 || val(c, metric) === null) ? '' : `<span><i style="background:${COLORS[i % COLORS.length]}"></i>${esc(lp.label)}</span>`).join('');
 }
 
 function renderBars() {
