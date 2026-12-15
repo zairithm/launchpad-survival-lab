@@ -2,7 +2,7 @@
 
 **How many Solana launchpad tokens are still tradeable 1 hour, 6 hours, 1, 3 and 5 days after launch, and which launchpads do best?**
 
-Live demo: **https://launchpad-survival-lab.vercel.app** · Track: *Analytics, Data & Media*, Long Tail hackathon (CoinGecko API × Superteam)
+Live demo: **https://launchpad-survival-lab.vercel.app** · Demo video: https://youtu.be/tTzuMVn86ow · Track: *Analytics, Data & Media*, Long Tail hackathon (CoinGecko API × Superteam)
 
 ![Hero](docs/1-hero.png)
 
